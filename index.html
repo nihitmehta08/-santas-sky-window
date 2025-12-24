@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Santa’s Sky Window</title>
+  <meta name="description" content="Find Santa’s gentle sky window near your city — with a cozy countdown, kid mode, and optional Christmas music." />
+  <style>
+    :root{
+      --bg1:#06142b;
+      --bg2:#0b2a4a;
+      --gold:#f7d37a;
+      --red:#ff4d6d;
+      --ice:#d9f2ff;
+      --card:rgba(255,255,255,.08);
+      --card2:rgba(255,255,255,.12);
+      --border:rgba(255,255,255,.16);
+      --shadow: 0 24px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --serif: ui-serif, "Georgia", "Times New Roman", serif;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: var(--sans);
+      color: rgba(255,255,255,.92);
+      background:
+        radial-gradient(1100px 520px at 70% 20%, rgba(255, 233, 160, .14), transparent 55%),
+        radial-gradient(900px 520px at 20% 15%, rgba(160, 220, 255, .12), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* subtle stars */
+    .stars, .stars2{
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,.8), transparent 60%),
+        radial-gradient(1px 1px at 35% 40%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(2px 2px at 60% 25%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(1px 1px at 75% 55%, rgba(255,255,255,.5), transparent 60%),
+        radial-gradient(1px 1px at 85% 30%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(2px 2px at 20% 75%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(1px 1px at 50% 80%, rgba(255,255,255,.5), transparent 60%),
+        radial-gradient(2px 2px at 90% 80%, rgba(255,255,255,.65), transparent 60%);
+      opacity:.55;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,.12));
+    }
+    .stars2{
+      opacity:.28;
+      transform: scale(1.2);
+      filter: blur(.2px);
+    }
+
+    header{
+      position:relative;
+      padding: 28px 18px 10px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      user-select:none;
+    }
+    .badge{
+      width:42px; height:42px; border-radius: 14px;
+      display:grid; place-items:center;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.20), rgba(255,255,255,.06));
+      border:1px solid var(--border);
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      font-size: 20px;
+    }
+    .titlewrap{display:flex; flex-direction:column; gap:2px}
+    .title{
+      font-family: var(--serif);
+      letter-spacing:.2px;
+      font-size: 18px;
+      opacity:.95;
+    }
+    .subtitle{
+      font-size: 12px;
+      opacity:.72;
+    }
+
+    .toggles{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+      backdrop-filter: blur(8px);
+      user-select:none;
+    }
+
+    .pill small{opacity:.78}
+    .switch{
+      position:relative;
+      width:44px; height:24px;
+      background: rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:999px;
+      cursor:pointer;
+      outline:none;
+    }
+    .switch::after{
+      content:"";
+      position:absolute;
+      top:50%; left:3px;
+      width:18px; height:18px;
+      border-radius:999px;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 6px 14px rgba(0,0,0,.35);
+      transition: left .22s ease, background .22s ease;
+    }
+    .switch[aria-checked="true"]{
+      background: rgba(247,211,122,.28);
+      border-color: rgba(247,211,122,.40);
+    }
+    .switch[aria-checked="true"]::after{ left: 22px; background: rgba(255,255,255,.95); }
+
+    main{
+      position:relative;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 8px 18px 50px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px){
+      main{grid-template-columns:1fr; padding-bottom:70px;}
+      .toggles{justify-content:flex-start}
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1{
+      margin: 10px 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.2vw, 40px);
+      letter-spacing:.2px;
+      line-height: 1.12;
+      transition: opacity .16s ease;
+    }
+    .hero p{
+      margin:0 0 14px;
+      opacity:.78;
+      line-height:1.5;
+    }
+
+    .inputrow{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    input[type="text"]{
+      flex: 1 1 260px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.92);
+      outline:none;
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+    }
+    input[type="text"]::placeholder{ color: rgba(255,255,255,.55); }
+
+    button{
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(247,211,122,.45);
+      background: linear-gradient(180deg, rgba(247,211,122,.26), rgba(247,211,122,.12));
+      color: rgba(255,255,255,.92);
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing:.2px;
+      box-shadow: 0 16px 28px rgba(0,0,0,.26);
+      transition: transform .08s ease, filter .18s ease;
+      white-space:nowrap;
+    }
+    button:hover{ filter: brightness(1.06); }
+    button:active{ transform: translateY(1px); }
+
+    .hint{
+      margin-top:10px;
+      font-size: 12px;
+      opacity:.70;
+    }
+    .hint code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      padding: 2px 6px;
+      border-radius: 8px;
+      color: rgba(255,255,255,.86);
+    }
+
+    .status{
+      display:flex; flex-direction:column; gap: 10px;
+    }
+    .windowbox{
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .kicker{
+      display:flex; align-items:center; gap:10px;
+      font-size: 13px;
+      opacity:.78;
+      margin-bottom: 6px;
+    }
+    .big{
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height:1.2;
+    }
+    .time{
+      font-family: var(--serif);
+      font-size: 28px;
+      letter-spacing:.3px;
+      margin: 8px 0 6px;
+    }
+    .muted{opacity:.72}
+    .glow{
+      text-shadow: 0 0 22px rgba(247,211,122,.20), 0 0 38px rgba(217,242,255,.12);
+    }
+
+    .countdown{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .chip{
+      min-width: 92px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.14);
+      text-align:center;
+    }
+    .chip b{display:block; font-size: 18px; font-family: var(--serif);}
+    .chip span{font-size: 11px; opacity:.72}
+
+    .note{
+      margin-top: 10px;
+      font-size: 13px;
+      line-height:1.45;
+      opacity:.82;
+    }
+
+    .side h2{
+      font-family: var(--serif);
+      margin: 10px 0 8px;
+      letter-spacing:.2px;
+    }
+    .side ul{margin: 8px 0 0; padding-left: 18px; opacity:.80; line-height:1.5}
+    .side li{margin: 6px 0}
+
+    .footer{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 18px 26px;
+      opacity: .68;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* snow */
+    .snow{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden;
+      z-index: 1;
+    }
+    .flake{
+      position:absolute;
+      top:-20px;
+      width: 6px; height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 0 16px rgba(217,242,255,.25);
+      opacity:.9;
+      filter: blur(.2px);
+      animation: fall linear infinite;
+    }
+    @keyframes fall{
+      to { transform: translateY(110vh) translateX(var(--drift)); }
+    }
+
+    /* sleigh silhouette */
+    .sleigh{
+      position:absolute;
+      right: 18px;
+      top: 18px;
+      opacity:.22;
+      font-size: 44px;
+      filter: drop-shadow(0 10px 22px rgba(0,0,0,.35));
+      user-select:none;
+    }
+
+    /* tiny pulse when "overhead now" */
+    .pulse{
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); }
+      50%{ transform: scale(1.02); }
+    }
+
+    /* small accessibility helper */
+    .sr-only{
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="snow" id="snow"></div>
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="badge">🎅</div>
+        <div class="titlewrap">
+          <div class="title">Santa’s Sky Window</div>
+          <div class="subtitle">A gentle Christmas Eve countdown (no tracking, just wonder)</div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <div class="pill" title="Kid-friendly wording">
+          <small>🧸 Kid mode</small>
+          <button class="switch" id="kidSwitch" role="switch" aria-checked="false" aria-label="Toggle kid-friendly wording"></button>
+        </div>
+        <div class="pill" title="Optional Christmas music (instrumental)">
+          <small>🎵 Music</small>
+          <button class="switch" id="musicSwitch" role="switch" aria-checked="false" aria-label="Toggle Christmas music"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card hero" style="z-index:2;">
+      <div class="sleigh">🛷</div>
+      <h1 id="headline">🎅 When will Santa be near your city?</h1>
+      <p id="subcopy">Enter your city to reveal a gentle window when Santa is nearby in the night sky.</p>
+
+      <div class="inputrow">
+        <input id="cityInput" type="text" inputmode="search" placeholder="Type a city (e.g., Cleveland, OH or Mumbai, India)" autocomplete="off" />
+        <button id="revealBtn">✨ Reveal Santa’s Sky Window</button>
+      </div>
+
+      <div class="hint">
+        Tip: add a country for better matching (example: <code>Paris, France</code>).
+      </div>
+
+      <div class="status" style="margin-top:16px;">
+        <div class="windowbox" id="resultBox" style="display:none;">
+          <div class="kicker"><span id="pin">📍</span><span id="placeName">—</span></div>
+          <div class="big glow" id="windowTitle">Santa’s Sky Window</div>
+          <div class="time" id="timeRange">—</div>
+          <div class="muted" id="timeZoneLine">—</div>
+
+          <div class="countdown" id="countdownRow" style="display:none;">
+            <div class="chip"><b id="dd">00</b><span>hours</span></div>
+            <div class="chip"><b id="mm">00</b><span>minutes</span></div>
+            <div class="chip"><b id="ss">00</b><span>seconds</span></div>
+          </div>
+
+          <div class="note" id="messageLine"></div>
+        </div>
+
+        <div class="windowbox" id="errorBox" style="display:none;">
+          <div class="big">🎄 Oops</div>
+          <div class="note" id="errorText">—</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side" style="z-index:2;">
+      <h2>✨ What this is</h2>
+      <ul>
+        <li>A cozy, storybook-style <b>time window</b> (not real-time tracking).</li>
+        <li>Designed for bedtime calm: music is optional, no notifications.</li>
+        <li>Works best on <b>Dec 24–25</b> — but you can test anytime.</li>
+      </ul>
+
+      <h2 style="margin-top:16px;">🎁 Little ritual idea</h2>
+      <ul>
+        <li>Turn on music (optional), dim the lights.</li>
+        <li>Reveal the window together.</li>
+        <li>When the countdown reaches zero, whisper: <i>“Goodnight, Santa.”</i></li>
+      </ul>
+
+      <h2 style="margin-top:16px;">🧠 Notes</h2>
+      <ul>
+        <li>City lookup uses a public geocoding service (OpenStreetMap Nominatim).</li>
+        <li>No accounts, no storage, no tracking — everything stays in your browser.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <div class="footer">
+    Built with kindness. If the city search ever fails, try adding a state/country (e.g., “Springfield, Illinois, USA”).<br/>
+    Music is synthesized in-browser (instrumental), so everything stays in this one file.
+  </div>
+
+  <script>
+    /*********************
+     * Snow (lightweight)
+     *********************/
+    const snowEl = document.getElementById('snow');
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const FLAKES = prefersReduced ? 18 : 42;
+
+    function spawnSnow(speedMultiplier = 1){
+      snowEl.innerHTML = '';
+      const w = window.innerWidth;
+      for(let i=0;i<FLAKES;i++){
+        const f = document.createElement('div');
+        f.className = 'flake';
+        const size = (Math.random()*3 + 3);
+        const left = Math.random()*w;
+        const dur = (Math.random()*8 + 10) / speedMultiplier;
+        const drift = (Math.random()*120 - 60) + 'px';
+        const delay = (Math.random()*6) + 's';
+        f.style.width = f.style.height = size + 'px';
+        f.style.left = left + 'px';
+        f.style.animationDuration = dur + 's';
+        f.style.setProperty('--drift', drift);
+        f.style.animationDelay = delay;
+        f.style.opacity = String(Math.random()*0.35 + 0.45);
+        snowEl.appendChild(f);
+      }
+    }
+    spawnSnow(1);
+    window.addEventListener('resize', () => spawnSnow(isNowOverhead ? 1.35 : 1));
+
+    /*********************
+     * UI elements
+     *********************/
+    const kidSwitch = document.getElementById('kidSwitch');
+    const musicSwitch = document.getElementById('musicSwitch');
+    const headline = document.getElementById('headline');
+    const subcopy = document.getElementById('subcopy');
+    const cityInput = document.getElementById('cityInput');
+    const revealBtn = document.getElementById('revealBtn');
+
+    const resultBox = document.getElementById('resultBox');
+    const errorBox = document.getElementById('errorBox');
+    const errorText = document.getElementById('errorText');
+
+    const placeName = document.getElementById('placeName');
+    const timeRange = document.getElementById('timeRange');
+    const timeZoneLine = document.getElementById('timeZoneLine');
+    const messageLine = document.getElementById('messageLine');
+
+    const countdownRow = document.getElementById('countdownRow');
+    const dd = document.getElementById('dd');
+    const mm = document.getElementById('mm');
+    const ss = document.getElementById('ss');
+
+    let kidMode = false;
+    let isNowOverhead = false;
+    let countdownTimer = null;
+
+    function setHeadline(){
+      if(kidMode){
+        headline.textContent = "🎄 When does Santa pass by your home?";
+        subcopy.textContent = "Tell us your city, and we’ll show the cozy moment Santa flies nearby.";
+      } else {
+        headline.textContent = "🎅 When will Santa be near your city?";
+        subcopy.textContent = "Enter your city to reveal a gentle window when Santa is nearby in the night sky.";
+      }
+    }
+
+    kidSwitch.addEventListener('click', () => {
+      kidMode = !kidMode;
+      kidSwitch.setAttribute('aria-checked', kidMode ? 'true' : 'false');
+      // soft fade effect
+      headline.style.opacity = .25;
+      subcopy.style.opacity = .25;
+      setTimeout(() => {
+        setHeadline();
+        headline.style.opacity = 1;
+        subcopy.style.opacity = 1;
+      }, 120);
+    });
+    setHeadline();
+
+    /*********************
+     * Christmas music (in-browser synth)
+     * - simple "music box" tone
+     * - public domain melody pattern (Jingle Bells-ish fragments), instrumental
+     *********************/
+    let audioCtx = null;
+    let musicOn = false;
+    let musicInterval = null;
+    let masterGain = null;
+
+    function ensureAudio(){
+      if(audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0; // fade in
+      masterGain.connect(audioCtx.destination);
+    }
+
+    function playNote(freq, startTime, duration){
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+
+      o.type = 'triangle'; // soft "music box"
+      o.frequency.value = freq;
+
+      // gentle envelope
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.exponentialRampToValueAtTime(0.10, startTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      o.connect(g);
+      g.connect(masterGain);
+
+      o.start(startTime);
+      o.stop(startTime + duration + 0.02);
+    }
+
+    // A small looping melody in C major-ish (instrumental, cozy, not loud)
+    // Notes are frequencies (Hz) + durations (seconds)
+    const melody = [
+      [659.25, 0.18], [659.25, 0.18], [659.25, 0.26],
+      [659.25, 0.18], [659.25, 0.18], [659.25, 0.26],
+      [659.25, 0.18], [783.99, 0.18], [523.25, 0.18], [587.33, 0.18], [659.25, 0.40],
+      [698.46, 0.18], [698.46, 0.18], [698.46, 0.18], [698.46, 0.18],
+      [698.46, 0.18], [659.25, 0.18], [659.25, 0.18], [659.25, 0.18],
+      [659.25, 0.18], [587.33, 0.18], [587.33, 0.18], [659.25, 0.18], [587.33, 0.34],
+      [783.99, 0.34],
+    ];
+
+    function startMusic(){
+      ensureAudio();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+
+      // fade in to a gentle volume
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0.22, now + 1.8);
+
+      // schedule a loop
+      let idx = 0;
+      const tempoScale = 1.0; // keep calm
+      const scheduleLoop = () => {
+        if(!musicOn) return;
+        const t0 = audioCtx.currentTime + 0.02;
+        let t = t0;
+        for(let k=0;k<melody.length;k++){
+          const [f, d] = melody[(idx+k) % melody.length];
+          playNote(f, t, d * tempoScale);
+          t += d * tempoScale;
+          // tiny gap
+          t += 0.02;
+        }
+        idx = (idx + melody.length) % melody.length;
+      };
+
+      // schedule immediately, then every ~ (sum durations)
+      scheduleLoop();
+      const loopSeconds = melody.reduce((a, x) => a + x[1] + 0.02, 0);
+      musicInterval = setInterval(scheduleLoop, Math.max(800, Math.floor(loopSeconds * 1000)));
+    }
+
+    function stopMusic(){
+      if(!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0.0, now + 1.0);
+      if(musicInterval){ clearInterval(musicInterval); musicInterval = null; }
+    }
+
+    musicSwitch.addEventListener('click', () => {
+      musicOn = !musicOn;
+      musicSwitch.setAttribute('aria-checked', musicOn ? 'true' : 'false');
+      if(musicOn){
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    });
+
+    /*********************
+     * Deterministic tiny "magic" jitter
+     *********************/
+    function hashString(str){
+      let h = 2166136261;
+      for(let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0);
+    }
+    function jitterMinutes(seedStr, min=-5, max=5){
+      const h = hashString(seedStr);
+      const r = (h % 10000) / 10000; // 0..1
+      const v = min + (max - min) * r;
+      return Math.round(v);
+    }
+
+    /*********************
+     * Santa window algorithm (client-side)
+     * - Uses longitude to place a window within Dec 24 10:00pm -> Dec 25 7:00am local time
+     * - East longitudes tend earlier, west later
+     * - Adds small deterministic jitter so cities feel unique
+     *********************/
+    function getSantaWindowForLon(lon, cityLabel){
+      const now = new Date();
+      const year = now.getFullYear();
+
+      // Base local window bounds
+      const startBound = new Date(year, 11, 24, 22, 0, 0);  // Dec 24 10:00 PM local
+      const endBound   = new Date(year, 11, 25, 7, 0, 0);   // Dec 25 7:00 AM local
+
+      const totalMinutes = Math.round((endBound - startBound) / 60000); // 540
+
+      // Map longitude [-180..180] -> fraction [0..1], where +180 (far east) = early, -180 (far west) = late
+      const clampedLon = Math.max(-180, Math.min(180, lon));
+      const fraction = (180 - clampedLon) / 360;
+
+      // Pick a center time inside the 9-hour window
+      let centerOffset = Math.round(fraction * totalMinutes);
+
+      // Add deterministic jitter per city+year for charm
+      centerOffset += jitterMinutes(`${cityLabel}|${year}`, -6, 6);
+
+      // Window length (minutes)
+      let windowLen = 28 + (hashString(cityLabel) % 12); // 28..39
+
+      // Compute start/end around center
+      let start = new Date(startBound.getTime() + (centerOffset - Math.floor(windowLen/2)) * 60000);
+      let end = new Date(start.getTime() + windowLen * 60000);
+
+      // Clamp to bounds
+      if(start < startBound) start = new Date(startBound);
+      if(end > endBound) end = new Date(endBound);
+
+      // Ensure at least 16 minutes window
+      if((end - start) < 16*60000){
+        end = new Date(start.getTime() + 16*60000);
+        if(end > endBound) end = new Date(endBound);
+      }
+
+      return { start, end, startBound, endBound };
+    }
+
+    function pad2(n){ return String(n).padStart(2,'0'); }
+    function formatTime(d){
+      let hr = d.getHours();
+      const min = pad2(d.getMinutes());
+      const ampm = hr >= 12 ? 'PM' : 'AM';
+      hr = hr % 12; if(hr === 0) hr = 12;
+      return `${hr}:${min} ${ampm}`;
+    }
+    function formatDateLine(){
+      // show local timezone
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "your local time";
+      return tz;
+    }
+
+    /*********************
+     * City lookup via OpenStreetMap Nominatim
+     *********************/
+    async function geocodeCity(q){
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+      // Nominatim asks for a User-Agent / Referer; browsers send referer automatically.
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' }});
+      if(!res.ok) throw new Error("City lookup failed. Please try again with country/state.");
+      const data = await res.json();
+      if(!data || !data.length) throw new Error("Couldn’t find that place. Try adding a country or state.");
+      const top = data[0];
+      return {
+        name: top.display_name,
+        lat: parseFloat(top.lat),
+        lon: parseFloat(top.lon),
+      };
+    }
+
+    /*********************
+     * Countdown + messages
+     *********************/
+    function setCountdownTo(target){
+      if(countdownTimer) clearInterval(countdownTimer);
+      countdownRow.style.display = 'flex';
+
+      const tick = () => {
+        const now = new Date();
+        let diff = Math.max(0, target - now);
+        const totalSec = Math.floor(diff / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        dd.textContent = pad2(h);
+        mm.textContent = pad2(m);
+        ss.textContent = pad2(s);
+      };
+      tick();
+      countdownTimer = setInterval(tick, 250);
+    }
+
+    function clearCountdown(){
+      if(countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = null;
+      countdownRow.style.display = 'none';
+    }
+
+    function setMessage(state){
+      // state: "before" | "during" | "after"
+      const lines = {
+        before: kidMode
+          ? "Get cozy — Santa’s getting closer. When the window opens, it’s bedtime magic time."
+          : "Get cozy — Santa is on his way. When the window opens, he’s closest in the sky.",
+        during: kidMode
+          ? "✨ Santa is passing by now! Quick—snuggle in and close your eyes so he can work his magic."
+          : "✨ Santa is overhead now. Quiet hearts, sleepy eyes — and a little wonder in the air.",
+        after: kidMode
+          ? "🎄 Santa already flew by. That means the gifts and joy are on their way."
+          : "🎄 Santa has passed, leaving quiet joy behind. Merry Christmas.",
+      };
+      messageLine.textContent = lines[state];
+      if(state === "during"){
+        resultBox.classList.add('pulse');
+      } else {
+        resultBox.classList.remove('pulse');
+      }
+    }
+
+    function updateOverheadSnow(isDuring){
+      isNowOverhead = isDuring;
+      spawnSnow(isDuring ? 1.35 : 1);
+    }
+
+    function updateWindowUI(place, win){
+      placeName.textContent = place.name;
+      timeRange.textContent = `${formatTime(win.start)} – ${formatTime(win.end)}`;
+      timeZoneLine.textContent = `Local time • ${formatDateLine()}`;
+
+      const now = new Date();
+      const { start, end } = win;
+
+      if(now < start){
+        setMessage("before");
+        updateOverheadSnow(false);
+        setCountdownTo(start);
+      } else if(now >= start && now <= end){
+        setMessage("during");
+        updateOverheadSnow(true);
+        clearCountdown();
+      } else {
+        setMessage("after");
+        updateOverheadSnow(false);
+        clearCountdown();
+      }
+    }
+
+    function showError(msg){
+      resultBox.style.display = 'none';
+      errorBox.style.display = 'block';
+      errorText.textContent = msg;
+    }
+
+    function showResult(){
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'block';
+    }
+
+    /*********************
+     * Main action
+     *********************/
+    let currentPlace = null;
+    let currentWindow = null;
+    let refreshInterval = null;
+
+    async function reveal(){
+      const q = cityInput.value.trim();
+      if(!q){
+        showError("Type a city first (example: “Cleveland, OH” or “Mumbai, India”).");
+        return;
+      }
+
+      revealBtn.disabled = true;
+      revealBtn.textContent = "✨ Searching…";
+      try{
+        const place = await geocodeCity(q);
+        const win = getSantaWindowForLon(place.lon, place.name);
+
+        currentPlace = place;
+        currentWindow = win;
+
+        showResult();
+        updateWindowUI(place, win);
+
+        // Keep the message fresh (switch to "overhead now" automatically)
+        if(refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+          if(currentPlace && currentWindow){
+            updateWindowUI(currentPlace, currentWindow);
+          }
+        }, 1000);
+
+        // Gentle nudge: if music is OFF, leave it; if ON, keep it.
+      } catch(e){
+        showError(e.message || "Something went wrong. Try adding a country or state.");
+      } finally {
+        revealBtn.disabled = false;
+        revealBtn.textContent = "✨ Reveal Santa’s Sky Window";
+      }
+    }
+
+    revealBtn.addEventListener('click', reveal);
+    cityInput.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') reveal();
+    });
+
+    /*********************
+     * Nice default: if user is on Dec 24/25, show subtle hint
+     *********************/
+    (function(){
+      const now = new Date();
+      const m = now.getMonth(); // 11 is Dec
+      const d = now.getDate();
+      if(m === 11 && (d === 24 || d === 25)){
+        // quietly ready
+      } else {
+        // Keep it still usable (for testing)
+        // no message needed; the aside already explains.
+      }
+    })();
+  </script>
+</body>
+</html>
